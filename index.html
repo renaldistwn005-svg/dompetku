@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dompetku">
+<script src="firebase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{--pri:#0f766e;--pri-d:#115e59;--pri-l:#ccfbf1;--bg:#f2f4f7;--card:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--in:#15803d;--out:#dc2626;--tf:#2563eb;--r:16px}
@@ -121,11 +122,35 @@ label.f{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin
 @keyframes sp{to{transform:rotate(360deg)}}
 .sync{font-size:11.5px;opacity:.8}
 .boot{display:flex;flex-direction:column;align-items:center;justify-content:center;height:80vh;gap:14px;color:var(--muted)}
+.login{position:fixed;inset:0;z-index:70;background:linear-gradient(160deg,#0f766e,#115e59 60%,#134e4a);display:none;align-items:center;justify-content:center;padding:20px}
+.lbox{background:var(--card);border-radius:22px;padding:26px 22px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.lbox img{width:64px;height:64px;border-radius:16px}
+.lbox h1{margin:10px 0 4px;font-size:22px}.lbox p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.45}
+.lbox input{margin-top:8px}
+.gbtn{background:#fff;border:1px solid var(--line)!important;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:0}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;margin:16px 0 4px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.lmsg{font-size:13.5px;margin-top:12px;min-height:18px;line-height:1.4}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <div class="boot" id="boot"><div class="spin"></div>Memuat data keuangan…</div>
+  <div class="login" id="login">
+    <div class="lbox">
+      <img src="icon-192.png" alt="">
+      <h1>Dompetku</h1>
+      <p>Catatan keuangan pribadi.<br>Tersimpan online &amp; sinkron di semua perangkat.</p>
+      <button class="btn gbtn" onclick="loginGoogle()"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Masuk dengan Google</button>
+      <div class="or">atau pakai email</div>
+      <input id="lEmail" type="email" placeholder="Email" autocomplete="email">
+      <input id="lPass" type="password" placeholder="Password (min. 6 karakter)" autocomplete="current-password">
+      <button class="btn p" onclick="loginEmail(false)">Masuk</button>
+      <button class="btn g" onclick="loginEmail(true)">Daftar akun baru</button>
+      <button class="link" style="margin-top:10px" onclick="resetPass()">Lupa password?</button>
+      <div class="lmsg" id="lMsg"></div>
+    </div>
+  </div>
 
   <!-- BERANDA -->
   <section class="view" id="v-home">
@@ -194,6 +219,9 @@ label.f{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin
   <section class="view" id="v-set">
     <div class="topbar"><h2>Pengaturan</h2></div>
     <div class="sec" style="margin-top:0">
+      <div class="card" style="padding:4px 14px"><div class="srow" style="cursor:default"><div class="ic" style="background:var(--pri-l)">👤</div><div class="mid"><div class="t1" id="accEmail"></div><div class="t2" id="accSync"></div></div><button class="link" onclick="logout()">Keluar</button></div></div>
+    </div>
+    <div class="sec">
       <div class="sec-h"><h2>Dompet & Rekening</h2><button class="link" onclick="openWallet()">+ Tambah</button></div>
       <div class="card" id="setWallets"></div>
     </div>
@@ -211,8 +239,8 @@ label.f{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin
       <div class="card">
         <div class="srow" onclick="exportCSV()"><div class="ic" style="background:#dcfce7">📊</div><div class="mid"><div class="t1">Ekspor ke CSV (Google Sheets/Excel)</div><div class="t2">Kolomnya sama dengan tab Transaksi di spreadsheet</div></div></div>
         <div class="srow" onclick="backupJSON()"><div class="ic" style="background:var(--pri-l)">💾</div><div class="mid"><div class="t1">Cadangkan data</div><div class="t2" id="backupInfo">Unduh file cadangan (.json)</div></div></div>
-        <div class="srow" onclick="$('restoreFile').click()"><div class="ic" style="background:#e0e7ff">📥</div><div class="mid"><div class="t1">Pulihkan dari cadangan</div><div class="t2">Pindahkan data dari HP/laptop lain</div></div></div>
-        <div class="srow" onclick="resetAll()"><div class="ic" style="background:#fee2e2">🗑️</div><div class="mid"><div class="t1" style="color:var(--out)">Hapus semua data</div><div class="t2">Mulai dari awal di perangkat ini</div></div></div>
+        <div class="srow" onclick="$('restoreFile').click()"><div class="ic" style="background:#e0e7ff">📥</div><div class="mid"><div class="t1">Pulihkan dari cadangan</div><div class="t2">Ganti data akun dengan isi file cadangan</div></div></div>
+        <div class="srow" onclick="resetAll()"><div class="ic" style="background:#fee2e2">🗑️</div><div class="mid"><div class="t1" style="color:var(--out)">Hapus semua data</div><div class="t2">Mulai dari awal (semua perangkat)</div></div></div>
         <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreJSON(this.files[0])">
       </div>
     </div>
@@ -329,8 +357,9 @@ function fmtInput(el, allowMinus){
 function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
 function loading(on){ $('loader').classList.toggle('on', !!on); }
 
-/* ============ PENYIMPANAN LOKAL (pengganti Apps Script) ============ */
-var DB_KEY = 'dompetku_db_v1';
+/* ============ PENYIMPANAN ONLINE (Firebase Auth + Firestore) ============ */
+var DB_KEY = 'dompetku_db_v1';          // data versi offline lama (untuk dipindahkan)
+var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 var DEFAULT_CATEGORIES = [
   ['Makan & Minum','Pengeluaran','🍜','#ea580c'],['Transportasi','Pengeluaran','🚗','#2563eb'],
   ['Belanja','Pengeluaran','🛒','#db2777'],['Tagihan & Utilitas','Pengeluaran','💡','#ca8a04'],
@@ -343,68 +372,205 @@ var DEFAULT_CATEGORIES = [
   ['Hadiah','Pemasukan','🎉','#db2777'],['Lainnya','Pemasukan','💰','#64748b']
 ];
 var TYPES = ['Pemasukan', 'Pengeluaran', 'Transfer'];
+var COLS = ['wallets', 'categories', 'transactions'];
+
+var FB = null, FS = null, AUTH = null, USER = null, UNSUBS = [];
+var DB = { wallets: [], categories: [], transactions: [], meta: {} };
+var LOADED = {}, SERVER = {}, PENDING = false, OFFLINE = false, renderTimer = null, seeded = false;
 
 function newId(p){ return p + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase(); }
-function seedDB(){
-  return {
-    version: 1,
-    wallets: [{ id: 'W1', nama: 'Rekening Utama', jenis: 'Bank', ikon: '🏦', warna: '#0f766e', saldoAwal: 0, aktif: true }],
-    categories: DEFAULT_CATEGORIES.map(function(c, i){ return { id: 'C' + (1000 + i), nama: c[0], jenis: c[1], ikon: c[2], warna: c[3], anggaran: 0 }; }),
-    transactions: [],
-    lastBackup: ''
-  };
-}
-function loadDB(){
-  try { var s = localStorage.getItem(DB_KEY); if (s) { var d = JSON.parse(s); if (d && d.wallets) return d; } } catch(e){}
-  var d0 = seedDB(); saveDB(d0); return d0;
-}
-function saveDB(db){
-  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-  catch(e){ throw new Error('Penyimpanan perangkat penuh atau diblokir browser.'); }
-}
 function numv(v){ var n = Number(v); return isFinite(n) ? n : 0; }
 function nowTime(){ var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
-function snapshot(db){
+function clean(o){ var c = {}; for (var k in o) if (k !== 'id' && k !== 'idx' && o[k] !== undefined) c[k] = o[k]; return c; }
+function byOrder(a, b){ return (a.urutan || 0) - (b.urutan || 0); }
+function seedData(){
   return {
-    wallets: db.wallets, categories: db.categories,
-    transactions: db.transactions.map(function(t, i){ var o = {}; for (var k in t) o[k] = t[k]; o.idx = i; return o; }),
-    url: '', syncedAt: nowTime(), lastBackup: db.lastBackup || ''
+    wallets: [{ id: 'W1', nama: 'Rekening Utama', jenis: 'Bank', ikon: '🏦', warna: '#0f766e', saldoAwal: 0, aktif: true, urutan: 0 }],
+    categories: DEFAULT_CATEGORIES.map(function(c, i){ return { id: 'C' + (1000 + i), nama: c[0], jenis: c[1], ikon: c[2], warna: c[3], anggaran: 0, urutan: i }; })
+  };
+}
+function snapshot(){
+  var tx = DB.transactions.slice().sort(function(a, b){ return (a.dibuat || 0) - (b.dibuat || 0); });
+  return {
+    wallets: DB.wallets.slice().sort(byOrder),
+    categories: DB.categories.slice().sort(byOrder),
+    transactions: tx.map(function(t, i){ var o = {}; for (var k in t) o[k] = t[k]; o.idx = i; return o; }),
+    syncedAt: nowTime(), lastBackup: (DB.meta && DB.meta.lastBackup) || ''
   };
 }
 
+/* ---------- Pesan error yang mudah dipahami ---------- */
+function errMsg(e){
+  var c = (e && e.code) || '';
+  var map = {
+    'auth/invalid-credential': 'Email atau password salah.',
+    'auth/wrong-password': 'Email atau password salah.',
+    'auth/user-not-found': 'Akun dengan email ini belum terdaftar. Tekan "Daftar akun baru".',
+    'auth/invalid-email': 'Format email tidak valid.',
+    'auth/email-already-in-use': 'Email ini sudah terdaftar. Tekan "Masuk".',
+    'auth/weak-password': 'Password minimal 6 karakter.',
+    'auth/missing-password': 'Isi password terlebih dahulu.',
+    'auth/unauthorized-domain': 'Domain ' + location.hostname + ' belum diizinkan. Tambahkan di Firebase → Authentication → Settings → Authorized domains.',
+    'auth/operation-not-allowed': 'Metode login ini belum diaktifkan di Firebase → Authentication → Sign-in method.',
+    'auth/network-request-failed': 'Tidak ada koneksi internet.',
+    'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.',
+    'permission-denied': 'Akses database ditolak. Periksa Rules di Firestore (lihat panduan).',
+    'unavailable': 'Server tidak terjangkau. Perubahan disimpan dan akan dikirim saat online.'
+  };
+  return map[c] || (e && e.message) || String(e);
+}
+
+/* ---------- Inisialisasi ---------- */
+function loadSDK(){
+  return Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
+}
+function configReady(){
+  var c = window.FIREBASE_CONFIG;
+  return c && c.apiKey && !/GANTI/i.test(c.apiKey) && c.projectId && !/GANTI/i.test(c.projectId);
+}
+function initFirebase(){
+  if (!configReady()) {
+    $('boot').innerHTML = '<div style="font-size:40px">🔧</div><b>Konfigurasi Firebase belum diisi</b><div style="max-width:320px;text-align:center;font-size:14px">Buka file <code>firebase-config.js</code> di repository GitHub, lalu tempel konfigurasi dari Firebase Console. Lihat README untuk panduan.</div>';
+    return;
+  }
+  loadSDK().then(function(m){
+    FB = { app: m[0], a: m[1], f: m[2] };
+    var app = FB.app.initializeApp(window.FIREBASE_CONFIG);
+    AUTH = FB.a.getAuth(app);
+    try {
+      FS = FB.f.initializeFirestore(app, { localCache: FB.f.persistentLocalCache({ tabManager: FB.f.persistentMultipleTabManager() }) });
+    } catch (e) { FS = FB.f.getFirestore(app); }
+    FB.a.getRedirectResult(AUTH).catch(function(e){ loginMsg(errMsg(e)); });
+    FB.a.onAuthStateChanged(AUTH, function(u){
+      if (u) { USER = u; $('login').style.display = 'none'; $('boot').style.display = 'flex'; $('boot').innerHTML = '<div class="spin"></div>Menyinkronkan data…'; startSync(); }
+      else { USER = null; stopSync(); S.data = null; showLogin(); }
+    });
+  }).catch(function(){
+    $('boot').innerHTML = '<div style="font-size:40px">📶</div><b>Tidak bisa memuat aplikasi</b><div>Periksa koneksi internet, lalu coba lagi.</div><button class="btn p" style="max-width:220px" onclick="location.reload()">Coba lagi</button>';
+  });
+}
+
+/* ---------- Login ---------- */
+function showLogin(){ S.view = 'home'; document.querySelectorAll('nav.bot button[data-v]').forEach(function(b){ b.classList.toggle('on', b.dataset.v === 'home'); }); $('boot').style.display = 'none'; document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('on'); }); $('login').style.display = 'flex'; }
+function loginMsg(t, ok){ var m = $('lMsg'); m.textContent = t || ''; m.style.color = ok ? 'var(--in)' : 'var(--out)'; }
+function loginGoogle(){
+  loginMsg('');
+  var p = new FB.a.GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account' });
+  FB.a.signInWithPopup(AUTH, p).catch(function(e){
+    if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') return FB.a.signInWithRedirect(AUTH, p);
+    loginMsg(errMsg(e));
+  });
+}
+function loginEmail(daftar){
+  var em = $('lEmail').value.trim(), pw = $('lPass').value;
+  if (!em || !pw) return loginMsg('Isi email dan password.');
+  loginMsg(daftar ? 'Mendaftarkan…' : 'Masuk…', true);
+  var fn = daftar ? FB.a.createUserWithEmailAndPassword : FB.a.signInWithEmailAndPassword;
+  fn(AUTH, em, pw).catch(function(e){ loginMsg(errMsg(e)); });
+}
+function resetPass(){
+  var em = $('lEmail').value.trim();
+  if (!em) return loginMsg('Isi email dulu, lalu tekan "Lupa password?" lagi.');
+  FB.a.sendPasswordResetEmail(AUTH, em).then(function(){ loginMsg('Link reset password sudah dikirim ke ' + em + '. Cek juga folder spam.', true); })
+    .catch(function(e){ loginMsg(errMsg(e)); });
+}
+function logout(){
+  if (!confirm('Keluar dari akun ' + (USER && USER.email) + '?\n\nData tetap aman tersimpan online.')) return;
+  FB.a.signOut(AUTH);
+}
+
+/* ---------- Sinkron realtime ---------- */
+function ref(){ var a = [FS, 'users', USER.uid].concat(Array.prototype.slice.call(arguments)); return a.length % 2 ? FB.f.doc.apply(null, a) : FB.f.collection.apply(null, a); }
+function stopSync(){ UNSUBS.forEach(function(u){ try { u(); } catch(e){} }); UNSUBS = []; }
+function startSync(){
+  stopSync();
+  DB = { wallets: [], categories: [], transactions: [], meta: {} };
+  LOADED = {}; SERVER = {}; seeded = false;
+  COLS.forEach(function(name){
+    UNSUBS.push(FB.f.onSnapshot(ref(name), { includeMetadataChanges: true }, function(snap){
+      DB[name] = snap.docs.map(function(d){ var o = d.data(); o.id = d.id; return o; });
+      LOADED[name] = true;
+      if (!snap.metadata.fromCache) SERVER[name] = true;
+      PENDING = snap.metadata.hasPendingWrites; OFFLINE = snap.metadata.fromCache;
+      onRemote();
+    }, function(e){ toast('⚠️ ' + errMsg(e)); if (!S.data) $('boot').innerHTML = '⚠️ ' + esc(errMsg(e)); }));
+  });
+  UNSUBS.push(FB.f.onSnapshot(ref('meta', 'info'), function(s){ DB.meta = s.exists() ? s.data() : {}; onRemote(); }, function(){}));
+}
+function onRemote(){
+  if (!(LOADED.wallets && LOADED.categories && LOADED.transactions)) return;
+  // Akun baru: isi dompet & kategori bawaan (ID tetap → aman walau dibuka di 2 perangkat sekaligus)
+  if (!seeded && SERVER.wallets && SERVER.categories && !DB.wallets.length) {
+    seeded = true;
+    var sd = seedData(), ops = sd.wallets.map(function(w){ return ['set', 'wallets', w.id, clean(w)]; });
+    if (!DB.categories.length) ops = ops.concat(sd.categories.map(function(c){ return ['set', 'categories', c.id, clean(c)]; }));
+    commit(ops);
+  }
+  if (!DB.wallets.length) return; // tunggu data bawaan
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(function(){
+    setData(snapshot());
+    offerMigration();
+  }, 40);
+}
+function syncLabel(){
+  if (!USER) return '';
+  return (PENDING || OFFLINE ? '⏳ Offline – perubahan tersimpan & dikirim otomatis saat online' : '☁️ Tersinkron online · ' + nowTime()) + ' · ' + (USER.email || 'akun Google');
+}
+
+/* ---------- Penulisan (langsung tampil, dikirim ke server di belakang layar) ---------- */
+function applyLocal(op){
+  var list = DB[op[1]]; if (!list) return;
+  var i = list.findIndex(function(x){ return x.id === op[2]; });
+  if (op[0] === 'del') { if (i >= 0) list.splice(i, 1); return; }
+  var o = {}; for (var k in op[3]) o[k] = op[3][k]; o.id = op[2];
+  if (i >= 0) list[i] = o; else list.push(o);
+}
+function commit(ops){
+  if (!ops.length) return;
+  ops.forEach(applyLocal);
+  for (var i = 0; i < ops.length; i += 450) {
+    var b = FB.f.writeBatch(FS);
+    ops.slice(i, i + 450).forEach(function(o){
+      if (o[0] === 'set') b.set(ref(o[1], o[2]), o[3]); else b.delete(ref(o[1], o[2]));
+    });
+    b.commit().catch(function(e){ toast('⚠️ Gagal menyimpan: ' + errMsg(e)); });
+  }
+}
+function setMeta(obj){ FB.f.setDoc(ref('meta', 'info'), obj, { merge: true }).catch(function(){}); for (var k in obj) DB.meta[k] = obj[k]; }
+
 var LOCAL = {
-  getAllData: function(){ return snapshot(loadDB()); },
+  getAllData: function(){ return snapshot(); },
 
   saveWallet: function(w){
-    var db = loadDB(), nama = String(w.nama || '').trim();
+    var nama = String(w.nama || '').trim();
     if (!nama) throw new Error('Nama dompet wajib diisi.');
-    if (db.wallets.some(function(x){ return x.nama.toLowerCase() === nama.toLowerCase() && x.id !== w.id; }))
+    if (DB.wallets.some(function(x){ return x.nama.toLowerCase() === nama.toLowerCase() && x.id !== w.id; }))
       throw new Error('Nama dompet "' + nama + '" sudah ada.');
-    var rec = { nama: nama, jenis: w.jenis || 'Lainnya', ikon: w.ikon || '💼', warna: w.warna || '#0f766e', saldoAwal: numv(w.saldoAwal), aktif: w.aktif !== false };
-    if (w.id) {
-      var x = db.wallets.filter(function(a){ return a.id === w.id; })[0];
-      if (!x) throw new Error('Dompet tidak ditemukan.');
-      for (var k in rec) x[k] = rec[k];
-    } else { rec.id = newId('W'); rec.aktif = true; db.wallets.push(rec); }
-    saveDB(db); return snapshot(db);
+    var old = w.id ? DB.wallets.filter(function(a){ return a.id === w.id; })[0] : null;
+    if (w.id && !old) throw new Error('Dompet tidak ditemukan.');
+    var rec = { nama: nama, jenis: w.jenis || 'Lainnya', ikon: w.ikon || '💼', warna: w.warna || '#0f766e',
+      saldoAwal: numv(w.saldoAwal), aktif: old ? w.aktif !== false : true, urutan: old ? (old.urutan || 0) : Date.now() };
+    commit([['set', 'wallets', old ? old.id : newId('W'), rec]]);
+    return snapshot();
   },
 
   deleteWallet: function(id, force){
-    var db = loadDB();
-    if (db.wallets.length <= 1) throw new Error('Minimal harus ada 1 dompet.');
-    var rel = db.transactions.filter(function(t){ return t.dompet === id || t.tujuan === id; }).length;
-    if (rel && !force) return { needConfirm: true, count: rel };
-    db.transactions = db.transactions.filter(function(t){ return t.dompet !== id && t.tujuan !== id; });
-    db.wallets = db.wallets.filter(function(w){ return w.id !== id; });
-    saveDB(db); return { data: snapshot(db) };
+    if (DB.wallets.length <= 1) throw new Error('Minimal harus ada 1 dompet.');
+    var rel = DB.transactions.filter(function(t){ return t.dompet === id || t.tujuan === id; });
+    if (rel.length && !force) return { needConfirm: true, count: rel.length };
+    commit(rel.map(function(t){ return ['del', 'transactions', t.id]; }).concat([['del', 'wallets', id]]));
+    return { data: snapshot() };
   },
 
   saveTransaction: function(t){
-    var db = loadDB(), jenis = String(t.jenis || '');
+    var jenis = String(t.jenis || '');
     if (TYPES.indexOf(jenis) < 0) throw new Error('Jenis transaksi tidak valid.');
     var jumlah = numv(t.jumlah); if (!(jumlah > 0)) throw new Error('Jumlah harus lebih dari 0.');
     var tanggal = String(t.tanggal || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) throw new Error('Tanggal tidak valid.');
-    var ids = db.wallets.map(function(w){ return w.id; });
+    var ids = DB.wallets.map(function(w){ return w.id; });
     if (ids.indexOf(t.dompet) < 0) throw new Error('Pilih dompet.');
     var tujuan = '', kategori = String(t.kategori || '').trim();
     if (jenis === 'Transfer') {
@@ -413,46 +579,35 @@ var LOCAL = {
       if (tujuan === t.dompet) throw new Error('Dompet asal dan tujuan tidak boleh sama.');
       kategori = 'Transfer';
     } else if (!kategori) throw new Error('Pilih kategori.');
-    var rec = { tanggal: tanggal, jenis: jenis, dompet: t.dompet, tujuan: tujuan, kategori: kategori, jumlah: jumlah, catatan: String(t.catatan || '').trim() };
-    if (t.id) {
-      var x = db.transactions.filter(function(a){ return a.id === t.id; })[0];
-      if (!x) throw new Error('Transaksi tidak ditemukan.');
-      for (var k in rec) x[k] = rec[k];
-    } else { rec.id = newId('T'); db.transactions.push(rec); }
-    saveDB(db); return snapshot(db);
+    var old = t.id ? DB.transactions.filter(function(a){ return a.id === t.id; })[0] : null;
+    if (t.id && !old) throw new Error('Transaksi tidak ditemukan.');
+    var rec = { tanggal: tanggal, jenis: jenis, dompet: t.dompet, tujuan: tujuan, kategori: kategori, jumlah: jumlah,
+      catatan: String(t.catatan || '').trim(), dibuat: old ? (old.dibuat || 0) : Date.now(), diubah: Date.now() };
+    commit([['set', 'transactions', old ? old.id : newId('T'), rec]]);
+    return snapshot();
   },
 
-  deleteTransaction: function(id){
-    var db = loadDB();
-    db.transactions = db.transactions.filter(function(t){ return t.id !== id; });
-    saveDB(db); return snapshot(db);
-  },
+  deleteTransaction: function(id){ commit([['del', 'transactions', id]]); return snapshot(); },
 
   saveCategory: function(c){
-    var db = loadDB(), nama = String(c.nama || '').trim(), jenis = String(c.jenis || '');
+    var nama = String(c.nama || '').trim(), jenis = String(c.jenis || '');
     if (!nama) throw new Error('Nama kategori wajib diisi.');
     if (jenis !== 'Pemasukan' && jenis !== 'Pengeluaran') throw new Error('Jenis kategori tidak valid.');
     if (nama.toLowerCase() === 'transfer') throw new Error('Nama "Transfer" dipakai sistem.');
-    if (db.categories.some(function(x){ return x.jenis === jenis && x.nama.toLowerCase() === nama.toLowerCase() && x.id !== c.id; }))
+    if (DB.categories.some(function(x){ return x.jenis === jenis && x.nama.toLowerCase() === nama.toLowerCase() && x.id !== c.id; }))
       throw new Error('Kategori "' + nama + '" sudah ada.');
-    var rec = { nama: nama, jenis: jenis, ikon: c.ikon || '📦', warna: c.warna || '#64748b', anggaran: numv(c.anggaran) };
-    if (c.id) {
-      var x = db.categories.filter(function(a){ return a.id === c.id; })[0];
-      if (!x) throw new Error('Kategori tidak ditemukan.');
-      var oldN = x.nama, oldJ = x.jenis;
-      for (var k in rec) x[k] = rec[k];
-      if (oldN !== nama || oldJ !== jenis) db.transactions.forEach(function(t){
-        if (t.jenis === oldJ && t.kategori === oldN) { t.jenis = jenis; t.kategori = nama; }
-      });
-    } else { rec.id = newId('C'); db.categories.push(rec); }
-    saveDB(db); return snapshot(db);
+    var old = c.id ? DB.categories.filter(function(a){ return a.id === c.id; })[0] : null;
+    if (c.id && !old) throw new Error('Kategori tidak ditemukan.');
+    var rec = { nama: nama, jenis: jenis, ikon: c.ikon || '📦', warna: c.warna || '#64748b', anggaran: numv(c.anggaran), urutan: old ? (old.urutan || 0) : Date.now() };
+    var ops = [['set', 'categories', old ? old.id : newId('C'), rec]];
+    if (old && (old.nama !== nama || old.jenis !== jenis)) DB.transactions.forEach(function(t){
+      if (t.jenis === old.jenis && t.kategori === old.nama) { var u = clean(t); u.jenis = jenis; u.kategori = nama; ops.push(['set', 'transactions', t.id, u]); }
+    });
+    commit(ops);
+    return snapshot();
   },
 
-  deleteCategory: function(id){
-    var db = loadDB();
-    db.categories = db.categories.filter(function(c){ return c.id !== id; });
-    saveDB(db); return snapshot(db);
-  }
+  deleteCategory: function(id){ commit([['del', 'categories', id]]); return snapshot(); }
 };
 
 function api(fn){
@@ -461,6 +616,40 @@ function api(fn){
     try { res(JSON.parse(JSON.stringify(LOCAL[fn].apply(null, args)))); }
     catch(e){ rej(e && e.message ? e.message : String(e)); }
   });
+}
+function refresh(){ if (S.data) { setData(snapshot()); toast(PENDING || OFFLINE ? 'Menunggu koneksi internet…' : 'Data sudah yang terbaru'); } }
+
+/* ---------- Pindahkan / pulihkan data ---------- */
+/** Ganti seluruh data akun dengan isi `d` (format cadangan .json, versi offline maupun online). */
+function replaceAll(d){
+  var keep = {}, ops = [], now = Date.now();
+  COLS.forEach(function(name){
+    keep[name] = {};
+    (d[name] || []).forEach(function(o, i){
+      var r = clean(o);
+      if (name === 'transactions' && !r.dibuat) r.dibuat = now + i;
+      if (name !== 'transactions' && r.urutan == null) r.urutan = i;
+      keep[name][o.id] = true; ops.push(['set', name, o.id, r]);
+    });
+    DB[name].forEach(function(o){ if (!keep[name][o.id]) ops.unshift(['del', name, o.id]); });
+  });
+  commit(ops);
+}
+function offerMigration(){
+  var done; try { done = localStorage.getItem('dompetku_migrated_' + USER.uid); } catch(e){ return; }
+  if (done) return;
+  var local; try { local = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); } catch(e){}
+  try { localStorage.setItem('dompetku_migrated_' + USER.uid, '1'); } catch(e){}
+  if (!local || !local.transactions || !local.transactions.length) return;
+  var msg = 'Ditemukan data versi offline di perangkat ini:\n' + local.wallets.length + ' dompet, ' + local.transactions.length + ' transaksi.\n\n';
+  if (!confirm(msg + 'Pindahkan ke akun online supaya bisa dibuka di semua perangkat?' + (DB.transactions.length ? '\n(Akan digabung dengan ' + DB.transactions.length + ' transaksi yang sudah ada di akun.)' : ''))) return;
+  var ops = [];
+  COLS.forEach(function(name){ (local[name] || []).forEach(function(o, i){
+    var r = clean(o); if (name === 'transactions' && !r.dibuat) r.dibuat = Date.now() + i; if (name !== 'transactions' && r.urutan == null) r.urutan = i;
+    ops.push(['set', name, o.id, r]);
+  }); });
+  commit(ops);
+  setData(snapshot()); toast('Data perangkat ini sudah dipindahkan ✅');
 }
 
 /* ============ EKSPOR / IMPOR ============ */
@@ -476,14 +665,13 @@ function stamp(){ var d = new Date(); return d.getFullYear() + pad(d.getMonth() 
 
 /** Kolom sama persis dengan tab "Transaksi" di Google Sheets, jadi bisa langsung ditempel. */
 function exportCSV(){
-  var db = loadDB();
-  var name = function(id){ var w = db.wallets.filter(function(x){ return x.id === id; })[0]; return w ? w.nama : ''; };
+  var name = function(id){ var w = DB.wallets.filter(function(x){ return x.id === id; })[0]; return w ? w.nama : ''; };
   var rows = [['Tanggal','Jenis','Dompet','Ke Dompet (khusus Transfer)','Kategori','Jumlah (Rp)','Catatan']];
-  db.transactions.slice().sort(function(a, b){ return a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0; }).forEach(function(t){
+  DB.transactions.slice().sort(function(a, b){ return a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0; }).forEach(function(t){
     rows.push([t.tanggal, t.jenis, name(t.dompet), t.jenis === 'Transfer' ? name(t.tujuan) : '', t.jenis === 'Transfer' ? '' : t.kategori, t.jumlah, t.catatan]);
   });
   var b = balances();
-  var wrows = [['Nama Dompet','Jenis','Saldo Awal','Saldo Saat Ini']].concat(db.wallets.map(function(w){ return [w.nama, w.jenis, w.saldoAwal, b[w.id] || 0]; }));
+  var wrows = [['Nama Dompet','Jenis','Saldo Awal','Saldo Saat Ini']].concat(DB.wallets.slice().sort(byOrder).map(function(w){ return [w.nama, w.jenis, w.saldoAwal, b[w.id] || 0]; }));
   download('dompetku-transaksi-' + stamp() + '.csv', '﻿' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\n'), 'text/csv;charset=utf-8');
   setTimeout(function(){
     download('dompetku-dompet-' + stamp() + '.csv', '﻿' + wrows.map(function(r){ return r.map(csvCell).join(','); }).join('\n'), 'text/csv;charset=utf-8');
@@ -491,10 +679,10 @@ function exportCSV(){
   toast('CSV diunduh (transaksi & dompet)');
 }
 function backupJSON(){
-  var db = loadDB(); db.lastBackup = new Date().toISOString(); saveDB(db);
-  var copy = JSON.parse(JSON.stringify(db)); copy.app = 'dompetku';
+  setMeta({ lastBackup: new Date().toISOString() });
+  var copy = { app: 'dompetku', version: 2, wallets: DB.wallets, categories: DB.categories, transactions: DB.transactions, exportedAt: new Date().toISOString() };
   download('dompetku-cadangan-' + stamp() + '.json', JSON.stringify(copy, null, 1), 'application/json');
-  S.data = snapshot(db); renderView(); toast('File cadangan diunduh');
+  setData(snapshot()); toast('File cadangan diunduh');
 }
 function restoreJSON(file){
   if (!file) return;
@@ -504,17 +692,18 @@ function restoreJSON(file){
       var d = JSON.parse(r.result);
       if (!d || !Array.isArray(d.wallets) || !Array.isArray(d.transactions) || !Array.isArray(d.categories) || !d.wallets.length)
         throw new Error('Format file tidak dikenali.');
-      if (!confirm('Pulihkan cadangan ini?\n\n' + d.wallets.length + ' dompet, ' + d.transactions.length + ' transaksi, ' + d.categories.length + ' kategori.\n\nData yang ada di perangkat ini sekarang akan DIGANTI.')) return;
-      delete d.app; saveDB(d); setData(snapshot(d)); toast('Data berhasil dipulihkan ✅');
+      if (!confirm('Pulihkan cadangan ini?\n\n' + d.wallets.length + ' dompet, ' + d.transactions.length + ' transaksi, ' + d.categories.length + ' kategori.\n\nSemua data di akun online-mu sekarang akan DIGANTI.')) return;
+      replaceAll(d); S.f.dompet = ''; setData(snapshot()); toast('Data berhasil dipulihkan ✅');
     } catch(e){ toast('⚠️ ' + e.message); }
   };
   r.readAsText(file);
   $('restoreFile').value = '';
 }
 function resetAll(){
-  if (!confirm('Hapus SEMUA data di perangkat ini dan mulai dari awal?\n\nBuat cadangan dulu jika masih dibutuhkan.')) return;
+  if (!confirm('Hapus SEMUA data di akun online-mu dan mulai dari awal?\n\nData di semua perangkat ikut terhapus. Buat cadangan dulu jika masih dibutuhkan.')) return;
   if (!confirm('Yakin? Tindakan ini tidak bisa dibatalkan.')) return;
-  var d = seedDB(); saveDB(d); S.f.dompet = ''; setData(snapshot(d)); toast('Data direset');
+  var sd = seedData(); sd.transactions = [];
+  replaceAll(sd); S.f.dompet = ''; setData(snapshot()); toast('Data direset');
 }
 function backupInfo(){
   var lb = S.data && S.data.lastBackup;
@@ -549,12 +738,6 @@ function sortTrx(list){ return list.slice().sort(function(a, b){ return a.tangga
 
 /* ============ LOAD / REFRESH ============ */
 function setData(d){ S.data = d; renderAll(); }
-function refresh(silent){
-  if (!silent) loading(true);
-  return api('getAllData').then(function(d){ setData(d); if (!silent) toast('Data dimuat ulang'); })
-    .catch(function(e){ toast('⚠️ ' + e); })
-    .then(function(){ loading(false); });
-}
 function anyModal(){ return document.querySelector('.overlay.on'); }
 
 /* ============ NAV ============ */
@@ -612,7 +795,7 @@ function renderHome(){
   var recent = sortTrx(S.data.transactions).slice(0, 6);
   $('recentList').innerHTML = recent.length ? recent.map(trxItem).join('') :
     '<div class="empty">Belum ada transaksi.<br>Tekan tombol <b>+</b> untuk mencatat.</div>';
-  $('syncInfo').textContent = '📱 Data tersimpan di perangkat ini · ' + backupInfo();
+  $('syncInfo').textContent = syncLabel();
 }
 function filterWallet(id){ S.f.dompet = id; go('trx'); }
 
@@ -785,6 +968,8 @@ function setCatTab(j){
 function renderSet(){
   var b = balances();
   $('backupInfo').textContent = backupInfo();
+  $('accEmail').textContent = (USER && (USER.displayName || USER.email)) || '';
+  $('accSync').textContent = (USER && USER.email ? USER.email + ' · ' : '') + (PENDING || OFFLINE ? 'menunggu internet' : 'tersinkron');
   $('setWallets').innerHTML = wallets().map(function(w){
     return '<div class="srow" onclick="openWallet(\'' + w.id + '\')"><div class="ic" style="background:' + w.warna + '22">' + w.ikon + '</div>' +
       '<div class="mid"><div class="t1">' + esc(w.nama) + (w.aktif ? '' : '<span class="badge">arsip</span>') + '</div><div class="t2">' + esc(w.jenis) + ' · saldo awal ' + rpH(w.saldoAwal) + '</div></div><b>' + rpH(b[w.id]) + '</b></div>';
@@ -965,12 +1150,9 @@ function removeCat(){
 
 /* ============ START ============ */
 try { S.hide = localStorage.getItem('dk_hide') === '1'; } catch(e){}
-api('getAllData').then(setData).catch(function(e){
-  $('boot').innerHTML = '⚠️ Gagal memuat data:<br><small>' + esc(e) + '</small><button class="btn p" style="max-width:220px" onclick="location.reload()">Coba lagi</button>';
-});
-// Sinkron antar tab di browser yang sama
-window.addEventListener('storage', function(ev){ if (ev.key === DB_KEY && !anyModal()) refresh(true); });
-// Aplikasi bisa dipasang & dibuka tanpa internet
+initFirebase();
+window.addEventListener('online', function(){ if (S.data) renderView(); });
+window.addEventListener('offline', function(){ if (S.data) renderView(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>

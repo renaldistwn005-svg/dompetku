@@ -4,7 +4,7 @@ Aplikasi pencatat keuangan pribadi yang nyaman dipakai di HP. Ada dua versi di r
 
 | Versi | Lokasi | Data disimpan di | Butuh Apps Script? |
 |---|---|---|---|
-| **Web app (GitHub Pages)** | `index.html` (root) | Browser di perangkat itu | Tidak |
+| **Web app online** | `index.html` (root) | Firebase (online, sinkron) | Tidak |
 | **Apps Script + Google Sheets** | `apps-script/` | Google Spreadsheet | Ya |
 
 ## Fitur
@@ -20,23 +20,36 @@ Aplikasi pencatat keuangan pribadi yang nyaman dipakai di HP. Ada dua versi di r
   - Insight otomatis: proyeksi akhir bulan, kategori terbesar, dan perkiraan dana darurat.
 - **Mode sembunyikan nominal** (👁️).
 
-## 1. Web app (GitHub Pages)
+## 1. Web app online (GitHub Pages + Firebase)
 
-Buka link GitHub Pages repository ini di HP. Di Chrome, pilih menu ⋮ lalu **Tambahkan ke layar utama**. Di Safari, pilih **Bagikan** lalu **Tambah ke Layar Utama**. Setelah dibuka sekali, aplikasi tetap bisa dibuka tanpa internet.
+Tampilan aplikasi di-host oleh GitHub Pages. Data tersimpan online di **Firebase Firestore**, sehingga:
+- Kamu login dengan akun Google atau email.
+- Data sinkron realtime di semua perangkat (HP, laptop).
+- Saat tidak ada internet, perubahan tetap tersimpan dan otomatis terkirim begitu online lagi.
+- Setiap akun hanya bisa melihat datanya sendiri, sesuai aturan di `firestore.rules`.
 
-**Penting soal data:**
-- Data tersimpan **di browser perangkat itu saja**. Data di HP dan laptop tidak otomatis sama.
-- Buat cadangan rutin lewat **Atur → Cadangkan data**. Hasilnya file `.json`.
-- Untuk pindah ke perangkat lain, pakai **Atur → Pulihkan dari cadangan** dengan file `.json` tadi.
-- **Atur → Ekspor ke CSV** menghasilkan file yang bisa dibuka di Google Sheets atau Excel. Kolomnya sama dengan tab *Transaksi* di spreadsheet "Laporan Keuangan Pribadi".
-- Menghapus data browser atau riwayat situs akan ikut menghapus data aplikasi ini. Pastikan sudah dicadangkan.
+File yang penting:
+- `index.html`: aplikasinya.
+- `firebase-config.js`: **wajib diisi** dengan konfigurasi project Firebase-mu.
+- `firestore.rules`: aturan keamanan database (ditempel di Firebase Console).
 
-### Mengaktifkan GitHub Pages
+Cadangan (.json) dan ekspor CSV ke Google Sheets tetap tersedia di menu **Atur**.
 
-1. Buka **Settings → Pages** di repository.
-2. Pada *Source*, pilih **Deploy from a branch**.
-3. Pilih branch `main` dan folder `/ (root)`, lalu klik **Save**.
-4. Tunggu sekitar 1 menit. Linknya akan berbentuk `https://<username>.github.io/<nama-repo>/`.
+### Setup Firebase (sekali saja)
+
+1. Buka **console.firebase.google.com**, klik **Create a project / Buat project**, beri nama `dompetku`, lalu ikuti langkahnya. Google Analytics boleh dimatikan.
+2. **Authentication** → **Get started** → **Sign-in method**:
+   - Aktifkan **Google** (pilih email dukungan), lalu **Save**.
+   - Aktifkan **Email/Password**, lalu **Save**.
+3. **Authentication** → **Settings** → **Authorized domains** → **Add domain**, lalu isi `USERNAME.github.io`.
+4. **Firestore Database** → **Create database**:
+   - Pilih lokasi `asia-southeast2 (Jakarta)`.
+   - Pilih mode **production**.
+   - Buka tab **Rules**, ganti isinya dengan isi `firestore.rules`, lalu **Publish**.
+5. **⚙️ Project settings** → **General** → **Your apps** → klik ikon **</>** (Web):
+   - Beri nama `dompetku-web`, lalu **Register app**.
+   - Salin isi `firebaseConfig` ke file `firebase-config.js`.
+6. Upload ulang `index.html`, `sw.js`, `firebase-config.js`, `firestore.rules`, dan `README.md` ke repository.
 
 ## 2. Apps Script + Google Sheets
 
