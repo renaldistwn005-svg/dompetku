@@ -12,13 +12,21 @@ Aplikasi pencatat keuangan pribadi yang nyaman dipakai di HP. Ada dua versi di r
 - **Dompet/rekening**: tambah, ubah, arsipkan, atau hapus. Ada saldo awal, ikon, dan warna.
 - **Transaksi**: pemasukan, pengeluaran, dan transfer antar dompet. Saldo dihitung otomatis.
 - **Kategori**: bisa diatur sendiri, termasuk anggaran bulanan per kategori.
-- **Filter transaksi**: per bulan, jenis, dompet, kategori, dan kata kunci.
+- **Filter periode**: per bulan atau rentang tanggal custom (misalnya 1–2 Des), dengan tombol cepat Hari ini, Kemarin, 7 hari, Minggu ini, 30 hari, Bulan ini, dan Bulan lalu. Berlaku di menu Transaksi dan Analisis.
+- **Filter transaksi**: jenis, dompet, kategori, dan kata kunci.
 - **Analisis**:
   - Pemasukan, pengeluaran, rasio tabungan, dan perbandingan dengan bulan lalu.
   - Grafik per kategori, tren 6 bulan, dan pengeluaran harian.
   - Progres anggaran dan komposisi saldo.
   - Insight otomatis: proyeksi akhir bulan, kategori terbesar, dan perkiraan dana darurat.
 - **Mode sembunyikan nominal** (👁️).
+- **Scan struk/screenshot**: teks dibaca langsung di HP (Tesseract OCR). Nominal, tanggal, kategori, dan nama merchant terisi otomatis, tinggal diperiksa lalu disimpan. Di Android, screenshot juga bisa dibagikan langsung ke Dompetku.
+- **Batas pengeluaran harian**: kartu indikator di Beranda, notifikasi saat mencapai 80% dan saat melewati batas, serta tanda di ikon aplikasi.
+- **Pintasan ikon**: tekan lama ikon Dompetku untuk Scan struk, Catat transaksi, atau Agenda hari ini.
+- **Aktivitas harian**: agenda dan checklist yang bisa diatur sendiri per hari, ditambah catatan refleksi harian.
+- **Evaluasi mingguan**: tabel centang 7 hari, ringkasan otomatis, nilai bintang, dan form evaluasi.
+- **Analisis bulanan**: kalender heatmap, rekor hari sempurna, persentase per agenda, tren per minggu, insight self development, dan ekspor CSV.
+- **Goals**: mingguan atau bulanan. Progres bisa otomatis dari centang agenda atau diisi manual.
 
 ## 1. Web app online (GitHub Pages + Firebase)
 
