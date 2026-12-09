@@ -26,6 +26,7 @@ Aplikasi pencatat keuangan pribadi yang nyaman dipakai di HP. Ada dua versi di r
 - **Aktivitas harian**: agenda dan checklist yang bisa diatur sendiri per hari, ditambah catatan refleksi harian.
 - **Evaluasi mingguan**: tabel centang 7 hari, ringkasan otomatis, nilai bintang, dan form evaluasi.
 - **Analisis bulanan**: kalender heatmap, rekor hari sempurna, persentase per agenda, tren per minggu, insight self development, dan ekspor CSV.
+- **Tentang Pasangan** 💞: kategori Musik, Film, Buah, Buku, Aktivitas, Bunga, dan Kopi, plus kategori buatan sendiri. Tiap kategori berisi daftar (contoh Bunga: Mawar) dengan catatan, tanda ⭐ favorit, dan pencarian.
 - **Goals**: mingguan atau bulanan. Progres bisa otomatis dari centang agenda atau diisi manual.
 
 ## 1. Web app online (GitHub Pages + Firebase)

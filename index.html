@@ -166,6 +166,15 @@ table.wk td.na{color:#cbd5e1}
 .scanraw{white-space:pre-wrap;font-size:11.5px;background:var(--bg);border-radius:10px;padding:10px;max-height:160px;overflow:auto}
 nav.bot button{font-size:10.5px}
 .daterow label{flex:1;font-size:12px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:4px}
+.pashero{background:linear-gradient(140deg,#db2777,#9d174d)}
+.pasq{margin-top:4px;border:0;background:rgba(255,255,255,.95)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{background:var(--card);border:0;border-radius:16px;padding:14px;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.07);cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:108px}
+.pcard .e{font-size:28px}.pcard b{font-size:15px}
+.pcard small{color:var(--muted);font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pcard.add{border:2px dashed #f9a8d4;box-shadow:none;background:#fdf2f8;color:#be185d}
+.pcathead{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.quick{flex-wrap:nowrap}.quick button{font-size:11.5px}
 </style>
 </head>
 <body>
@@ -202,6 +211,7 @@ nav.bot button{font-size:10.5px}
       <button onclick="openScan()"><span>📷</span>Scan struk</button>
       <button onclick="openTrx()"><span>✍️</span>Catat</button>
       <button onclick="S.act.date=today();go('act');setActTab('hari')"><span>✅</span>Agenda</button>
+      <button onclick="openPas()"><span>💞</span>Pasangan</button>
     </div>
     <div class="sec"><div class="card" id="dayBudget"></div></div>
     <div class="sec"><div class="card" id="homeAct" style="padding:10px 14px"></div></div>
@@ -246,6 +256,15 @@ nav.bot button{font-size:10.5px}
     <div class="sec" style="margin-top:4px" id="actBody"></div>
   </section>
 
+  <section class="view" id="v-pas">
+    <div class="hero pashero">
+      <div class="row"><h1>Tentang Pasangan</h1><button class="eye" onclick="go('home')">✕</button></div>
+      <div class="big" style="font-size:24px;cursor:pointer" id="pasName" onclick="editPasName()"></div>
+      <input id="pasQ" class="pasq" placeholder="🔍 Cari… (mis. mawar, lagu, kopi)" oninput="S.pas.q=this.value;renderPas()">
+    </div>
+    <div class="sec" style="margin-top:-46px" id="pasBody"></div>
+  </section>
+
   <section class="view" id="v-ana">
     <div class="topbar" style="position:relative">
       <h2>Analisis Keuangan</h2>
@@ -277,6 +296,7 @@ nav.bot button{font-size:10.5px}
       <div class="card" style="padding:4px 14px"><div class="srow" style="cursor:default"><div class="ic" style="background:var(--pri-l)">👤</div><div class="mid"><div class="t1" id="accEmail"></div><div class="t2" id="accSync"></div></div><button class="link" onclick="logout()">Keluar</button></div></div>
     </div>
     <div class="sec">
+      <div class="card" style="padding:4px 14px;margin-bottom:18px"><div class="srow" onclick="openPas()"><div class="ic" style="background:#fce7f3">💞</div><div class="mid"><div class="t1">Tentang Pasangan</div><div class="t2">Musik, film, bunga, kopi & hal yang ia sukai</div></div><span style="color:var(--muted)">›</span></div></div>
       <div class="sec-h"><h2>🎯 Batas pengeluaran harian</h2></div>
       <div class="card">
         <div class="frow" style="margin-top:0"><input id="limitIn" inputmode="numeric" placeholder="mis. 100.000 (kosong = mati)" oninput="fmtInput(this)"><button class="btn p" style="width:auto;margin:0;padding:0 18px" onclick="saveLimit()">Simpan</button></div>
@@ -392,6 +412,32 @@ nav.bot button{font-size:10.5px}
   </div>
 </div>
 
+<!-- MODAL PASANGAN: ITEM -->
+<div class="overlay" id="mPItem" onclick="if(event.target===this)closeM('mPItem')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3><span>💞 Detail</span><button class="x" onclick="closeM('mPItem')">✕</button></h3>
+    <label class="f" style="margin-top:0">Nama</label><input id="piName" maxlength="80">
+    <label class="f">Catatan (opsional)</label><textarea id="piNote" rows="3" placeholder="mis. suka yang warna merah muda, jangan yang wangi menyengat"></textarea>
+    <label class="f">Kategori</label><select id="piCat"></select>
+    <div class="toggle"><span>⭐ Favorit / paling disukai</span><input type="checkbox" id="piFav"></div>
+    <button class="btn p" onclick="submitPItem()">Simpan</button>
+    <button class="btn d" onclick="removePItem()">Hapus</button>
+  </div>
+</div>
+
+<!-- MODAL PASANGAN: KATEGORI -->
+<div class="overlay" id="mPCat" onclick="if(event.target===this)closeM('mPCat')">
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3><span id="pcTitle">Kategori Baru</span><button class="x" onclick="closeM('mPCat')">✕</button></h3>
+    <label class="f" style="margin-top:0">Nama kategori</label><input id="pcName" placeholder="mis. Makanan, Warna, Parfum, Tempat favorit" maxlength="40">
+    <label class="f">Ikon</label><div class="pick" id="pcIcons"></div>
+    <button class="btn p" onclick="submitPCat()">Simpan</button>
+    <button class="btn d" id="pcDel" onclick="removePCat()" style="display:none">Hapus Kategori</button>
+  </div>
+</div>
+
 <!-- MODAL DOMPET -->
 <div class="overlay" id="mWallet" onclick="if(event.target===this)closeM('mWallet')">
   <div class="sheet">
@@ -484,10 +530,10 @@ var DEFAULT_CATEGORIES = [
   ['Hadiah','Pemasukan','🎉','#db2777'],['Lainnya','Pemasukan','💰','#64748b']
 ];
 var TYPES = ['Pemasukan', 'Pengeluaran', 'Transfer'];
-var COLS = ['wallets', 'categories', 'transactions', 'activities', 'checks', 'goals', 'journals'];
+var COLS = ['wallets', 'categories', 'transactions', 'activities', 'checks', 'goals', 'journals', 'pcats', 'pitems'];
 
 var FB = null, FS = null, AUTH = null, USER = null, UNSUBS = [];
-var DB = { wallets: [], categories: [], transactions: [], activities: [], checks: [], goals: [], journals: [], meta: {} };
+var DB = { wallets: [], categories: [], transactions: [], activities: [], checks: [], goals: [], journals: [], pcats: [], pitems: [], meta: {} };
 var LOADED = {}, SERVER = {}, PENDING = false, OFFLINE = false, renderTimer = null, seeded = false;
 
 function newId(p){ return p + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase(); }
@@ -509,6 +555,7 @@ function snapshot(){
     transactions: tx.map(function(t, i){ var o = {}; for (var k in t) o[k] = t[k]; o.idx = i; return o; }),
     activities: DB.activities.slice().sort(byOrder),
     goals: DB.goals.slice(), journals: DB.journals.slice(), checks: DB.checks.slice(),
+    pcats: DB.pcats.slice(), pitems: DB.pitems.slice(),
     checkMap: DB.checks.reduce(function(m, c){ m[c.id] = c; return m; }, {}),
     syncedAt: nowTime(), lastBackup: (DB.meta && DB.meta.lastBackup) || ''
   };
@@ -601,7 +648,7 @@ function ref(){ var a = [FS, 'users', USER.uid].concat(Array.prototype.slice.cal
 function stopSync(){ UNSUBS.forEach(function(u){ try { u(); } catch(e){} }); UNSUBS = []; }
 function startSync(){
   stopSync();
-  DB = { wallets: [], categories: [], transactions: [], activities: [], checks: [], goals: [], journals: [], meta: {} };
+  DB = { wallets: [], categories: [], transactions: [], activities: [], checks: [], goals: [], journals: [], pcats: [], pitems: [], meta: {} };
   LOADED = {}; SERVER = {}; seeded = false;
   COLS.forEach(function(name){
     UNSUBS.push(FB.f.onSnapshot(ref(name), { includeMetadataChanges: true }, function(snap){
@@ -745,7 +792,7 @@ function replaceAll(d){
     d[name].forEach(function(o, i){
       var r = clean(o);
       if (name === 'transactions' && !r.dibuat) r.dibuat = now + i;
-      if (['wallets', 'categories', 'activities', 'goals'].indexOf(name) >= 0 && r.urutan == null) r.urutan = i;
+      if (['wallets', 'categories', 'activities', 'goals', 'pcats'].indexOf(name) >= 0 && r.urutan == null) r.urutan = i;
       keep[name][o.id] = true; ops.push(['set', name, o.id, r]);
     });
     DB[name].forEach(function(o){ if (!keep[name][o.id]) ops.unshift(['del', name, o.id]); });
@@ -820,7 +867,7 @@ function restoreJSON(file){
 function resetAll(){
   if (!confirm('Hapus SEMUA data di akun online-mu dan mulai dari awal?\n\nData di semua perangkat ikut terhapus. Buat cadangan dulu jika masih dibutuhkan.')) return;
   if (!confirm('Yakin? Tindakan ini tidak bisa dibatalkan.')) return;
-  var sd = seedData(); sd.transactions = []; sd.activities = []; sd.checks = []; sd.goals = []; sd.journals = [];
+  var sd = seedData(); sd.transactions = []; sd.activities = []; sd.checks = []; sd.goals = []; sd.journals = []; sd.pcats = []; sd.pitems = [];
   replaceAll(sd); S.f.dompet = ''; setData(snapshot()); toast('Data direset');
 }
 function backupInfo(){
@@ -938,6 +985,7 @@ function renderView(){
   else if (S.view === 'trx') renderTrx();
   else if (S.view === 'ana') renderAna();
   else if (S.view === 'act') renderAct();
+  else if (S.view === 'pas') renderPas();
   else renderSet();
 }
 
@@ -1917,6 +1965,124 @@ function homeActCard(){
     '<div class="mid"><div class="t1">Agenda hari ini</div><div class="t2">' + (st.total ? st.done + ' dari ' + st.total + ' selesai' + (st.done === st.total ? ' 🎉' : '') : 'Tidak ada agenda terjadwal') + '</div></div><span style="color:var(--muted)">›</span></div>';
 }
 
+/* ============ PASANGAN: hal-hal yang melekat dengan pasangan ============ */
+var P_DEFAULTS = [['Musik','🎵'],['Film','🎬'],['Buah','🍓'],['Buku','📚'],['Aktivitas','🎡'],['Bunga','🌹'],['Kopi','☕']];
+var P_ICONS = ['🎵','🎬','🍓','📚','🎡','🌹','☕','🍜','🍰','🍫','🎨','🎁','👗','👟','💄','🌸','🐱','🐶','✈️','🏖️','🎮','📺','🎤','⚽','📅','💬','🙅','❤️','⭐','📝'];
+S.pas = { cat: '', q: '' };
+S.pcForm = {}; S.piForm = {};
+
+function pCats(){ return (S.data.pcats || []).slice().sort(byOrder); }
+function pItems(catId){ return (S.data.pitems || []).filter(function(i){ return !catId || i.kategori === catId; })
+  .sort(function(a, b){ return (b.favorit ? 1 : 0) - (a.favorit ? 1 : 0) || (b.dibuat || 0) - (a.dibuat || 0); }); }
+function pCat(id){ return pCats().filter(function(c){ return c.id === id; })[0]; }
+
+function ensurePasDefaults(){
+  if ((DB.meta || {}).pasanganSiap || (S.data.pcats || []).length) return;
+  commit(P_DEFAULTS.map(function(c, i){ return ['set', 'pcats', 'PC' + (i + 1), { nama: c[0], ikon: c[1], urutan: i }]; }));
+  setMeta({ pasanganSiap: true });
+  S.data = snapshot();
+}
+function openPas(catId){ S.pas.cat = catId || ''; S.pas.q = ''; go('pas'); }
+function renderPas(){
+  ensurePasDefaults();
+  var nama = (DB.meta || {}).pasanganNama || '';
+  $('pasName').innerHTML = nama ? '💞 ' + esc(nama) : '<span style="opacity:.85">Ketuk untuk isi nama pasangan</span>';
+  if ($('pasQ').value !== S.pas.q) $('pasQ').value = S.pas.q;
+  var h = '', q = S.pas.q.trim().toLowerCase();
+  if (q) {
+    var res = (S.data.pitems || []).filter(function(i){ return (i.nama + ' ' + (i.catatan || '')).toLowerCase().indexOf(q) >= 0; });
+    h += '<div class="sec-h" style="margin:4px 2px 8px"><h2>Hasil pencarian</h2><span style="color:var(--muted);font-size:13px">' + res.length + ' ditemukan</span></div>' +
+      '<div class="card" style="padding:4px 12px">' + (res.length ? res.map(function(i){ return pItemRow(i, true); }).join('') : '<div class="empty">Tidak ada yang cocok dengan "' + esc(S.pas.q) + '".</div>') + '</div>';
+  } else if (S.pas.cat && pCat(S.pas.cat)) {
+    var c = pCat(S.pas.cat), list = pItems(c.id);
+    h += '<div class="pcathead"><button class="x" onclick="S.pas.cat=\'\';renderPas()">‹</button><div class="mid"><div style="font-size:19px;font-weight:700">' + c.ikon + ' ' + esc(c.nama) + '</div>' +
+      '<div class="t2">' + list.length + ' hal tersimpan</div></div><button class="x" style="background:none" onclick="openPCat(\'' + c.id + '\')">✏️</button></div>' +
+      '<div class="frow" style="margin:10px 0 12px"><input id="pQuick" placeholder="Tambah ' + esc(c.nama.toLowerCase()) + ' kesukaannya…" maxlength="80" onkeydown="if(event.key===\'Enter\')quickPItem()">' +
+      '<button class="btn p" style="width:auto;margin:0;padding:0 18px" onclick="quickPItem()">+</button></div>' +
+      '<div class="card" style="padding:4px 12px">' + (list.length ? list.map(function(i){ return pItemRow(i, false); }).join('') :
+        '<div class="empty">Belum ada isi. Ketik di atas lalu tekan <b>+</b>.<br>Contoh: ' + esc(pExample(c.nama)) + '</div>') + '</div>' +
+      '<div style="font-size:12.5px;color:var(--muted);margin:10px 4px;line-height:1.45">💡 Ketuk salah satu untuk menambah catatan (misalnya "suka yang warna merah" atau "lagu waktu pertama ketemu") atau menandai ⭐ favorit.</div>';
+  } else {
+    var cats = pCats(), favs = (S.data.pitems || []).filter(function(i){ return i.favorit; });
+    h += '<div class="pgrid">' + cats.map(function(c){
+      var n = pItems(c.id).length, prev = pItems(c.id).slice(0, 2).map(function(i){ return i.nama; }).join(', ');
+      return '<button class="pcard" onclick="S.pas.cat=\'' + c.id + '\';renderPas()"><span class="e">' + c.ikon + '</span><b>' + esc(c.nama) + '</b><small>' + (n ? n + ' · ' + esc(prev) : 'Belum diisi') + '</small></button>';
+    }).join('') + '<button class="pcard add" onclick="openPCat()"><span class="e">＋</span><b>Kategori baru</b><small>Buat sendiri</small></button></div>';
+    if (favs.length) h += '<div class="sec-h" style="margin:18px 2px 8px"><h2>⭐ Paling disukai</h2></div><div class="card" style="padding:4px 12px">' + favs.map(function(i){ return pItemRow(i, true); }).join('') + '</div>';
+  }
+  $('pasBody').innerHTML = h;
+}
+function pExample(n){
+  var m = { musik: 'judul lagu / penyanyi', film: 'judul film / serial', buah: 'mangga, stroberi', buku: 'judul buku / penulis', aktivitas: 'jalan sore, nonton bioskop', bunga: 'mawar, tulip', kopi: 'kopi susu gula aren, less sugar' };
+  return m[n.toLowerCase()] || 'apa saja yang ia sukai';
+}
+function pItemRow(i, showCat){
+  var c = pCat(i.kategori);
+  return '<div class="srow" onclick="openPItem(\'' + i.id + '\')"><div class="ic" style="background:#fce7f3">' + (c ? c.ikon : '💞') + '</div>' +
+    '<div class="mid"><div class="t1">' + (i.favorit ? '⭐ ' : '') + esc(i.nama) + '</div>' +
+    '<div class="t2" style="white-space:normal">' + (showCat && c ? esc(c.nama) + (i.catatan ? ' · ' : '') : '') + esc(i.catatan || '') + '</div></div>' +
+    '<button class="x" style="background:none;font-size:20px" onclick="event.stopPropagation();toggleFav(\'' + i.id + '\')">' + (i.favorit ? '⭐' : '☆') + '</button></div>';
+}
+function quickPItem(){
+  var v = $('pQuick').value.trim();
+  if (!v) return toast('Ketik dulu yang mau ditambahkan');
+  if (pItems(S.pas.cat).some(function(i){ return i.nama.toLowerCase() === v.toLowerCase(); })) return toast('"' + v + '" sudah ada');
+  commit([['set', 'pitems', newId('P'), { kategori: S.pas.cat, nama: v, catatan: '', favorit: false, dibuat: Date.now() }]]);
+  setData(snapshot()); setTimeout(function(){ var el = $('pQuick'); if (el) el.focus(); }, 50);
+}
+function toggleFav(id){
+  var i = (S.data.pitems || []).filter(function(x){ return x.id === id; })[0]; if (!i) return;
+  var r = clean(i); r.favorit = !i.favorit;
+  commit([['set', 'pitems', id, r]]); setData(snapshot());
+}
+function editPasName(){
+  var v = prompt('Nama / panggilan pasangan:', (DB.meta || {}).pasanganNama || '');
+  if (v === null) return;
+  setMeta({ pasanganNama: v.trim() }); renderPas();
+}
+/* form item */
+function openPItem(id){
+  var i = (S.data.pitems || []).filter(function(x){ return x.id === id; })[0]; if (!i) return;
+  S.piForm = { id: i.id, favorit: !!i.favorit, dibuat: i.dibuat };
+  $('piName').value = i.nama; $('piNote').value = i.catatan || '';
+  $('piCat').innerHTML = pCats().map(function(c){ return '<option value="' + c.id + '">' + c.ikon + ' ' + esc(c.nama) + '</option>'; }).join('');
+  $('piCat').value = i.kategori; $('piFav').checked = !!i.favorit;
+  openM('mPItem');
+}
+function submitPItem(){
+  var nama = $('piName').value.trim(); if (!nama) return toast('Isi namanya');
+  commit([['set', 'pitems', S.piForm.id, { kategori: $('piCat').value, nama: nama, catatan: $('piNote').value.trim(), favorit: $('piFav').checked, dibuat: S.piForm.dibuat || Date.now() }]]);
+  closeM('mPItem'); setData(snapshot()); toast('Tersimpan 💞');
+}
+function removePItem(){
+  if (!confirm('Hapus "' + $('piName').value + '"?')) return;
+  commit([['del', 'pitems', S.piForm.id]]); closeM('mPItem'); setData(snapshot()); toast('Dihapus');
+}
+/* form kategori */
+function openPCat(id){
+  var c = id ? pCat(id) : null;
+  S.pcForm = c ? { id: c.id, ikon: c.ikon, urutan: c.urutan } : { id: '', ikon: '❤️' };
+  $('pcTitle').textContent = c ? 'Ubah Kategori' : 'Kategori Baru';
+  $('pcName').value = c ? c.nama : '';
+  $('pcDel').style.display = c ? 'block' : 'none';
+  renderPCPick(); openM('mPCat');
+  if (!c) setTimeout(function(){ $('pcName').focus(); }, 250);
+}
+function renderPCPick(){ pickRender('pcIcons', P_ICONS, S.pcForm.ikon, false, function(v){ S.pcForm.ikon = v; renderPCPick(); }); }
+function submitPCat(){
+  var nama = $('pcName').value.trim(); if (!nama) return toast('Isi nama kategori');
+  if (pCats().some(function(c){ return c.nama.toLowerCase() === nama.toLowerCase() && c.id !== S.pcForm.id; })) return toast('Kategori "' + nama + '" sudah ada');
+  var id = S.pcForm.id || newId('PC');
+  commit([['set', 'pcats', id, { nama: nama, ikon: S.pcForm.ikon, urutan: S.pcForm.id ? (S.pcForm.urutan || 0) : Date.now() }]]);
+  closeM('mPCat'); S.pas.cat = id; setData(snapshot()); toast('Kategori disimpan 💞');
+}
+function removePCat(){
+  var n = pItems(S.pcForm.id).length;
+  if (!confirm('Hapus kategori ini' + (n ? ' beserta ' + n + ' isinya' : '') + '?')) return;
+  commit(pItems(S.pcForm.id).map(function(i){ return ['del', 'pitems', i.id]; }).concat([['del', 'pcats', S.pcForm.id]]));
+  closeM('mPCat'); S.pas.cat = ''; setData(snapshot()); toast('Kategori dihapus');
+}
+
 /** Aksi dari pintasan ikon / berbagi gambar. */
 function handleStartAction(){
   var q = location.search;
@@ -1925,6 +2091,7 @@ function handleStartAction(){
   history.replaceState(null, '', location.pathname);
   if (m[1] === 'tambah') openTrx();
   else if (m[1] === 'scan') openScan();
+  else if (m[1] === 'pasangan') openPas();
   else if (m[1] === 'aktivitas') { S.act.date = today(); go('act'); setActTab('hari'); }
 }
 

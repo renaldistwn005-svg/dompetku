@@ -1,6 +1,6 @@
 // Cache tampilan aplikasi agar Dompetku tetap bisa dibuka tanpa internet.
 // Data keuangan disinkronkan oleh Firebase sendiri (tidak lewat cache ini).
-const CACHE = 'dompetku-v3';
+const CACHE = 'dompetku-v4';
 const ASSETS = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js'];
 const CDN = ['cdn.jsdelivr.net', 'www.gstatic.com'];
